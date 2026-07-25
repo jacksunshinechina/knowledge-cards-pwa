@@ -11,6 +11,8 @@ dist/
 
 # Tool output
 coverage/
+.vite/
+.vitest/
 *.tsbuildinfo
 
 # Editors and operating systems
@@ -18,7 +20,13 @@ coverage/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+*.swp
+*.swo
+*~
 
 # Logs
 *.log
 npm-debug.log*
+
+# Local learning progress backups
+knowledge-cards-progress-*.json
