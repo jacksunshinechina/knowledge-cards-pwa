@@ -1,17 +1,28 @@
 import { DEFAULT_ROUND_SIZE } from '../domain/quiz'
-import type { ProgressSummary } from '../domain/progress'
+import type {
+  ProgressDocument,
+  ProgressSummary,
+} from '../domain/progress'
+import type { ImportCommitResult } from '../storage/progressImport'
+import { BackupPanel } from './BackupPanel'
 import { StorageNotice } from './StorageNotice'
 
 interface HomeScreenProps {
   readonly onStart: () => void
   readonly progressSummary: ProgressSummary
   readonly storageWarning: string | null
+  readonly progress: ProgressDocument
+  readonly onConfirmImport: (
+    progress: ProgressDocument,
+  ) => ImportCommitResult
 }
 
 export function HomeScreen({
   onStart,
   progressSummary,
   storageWarning,
+  progress,
+  onConfirmImport,
 }: HomeScreenProps) {
   return (
     <section className="home-screen" aria-labelledby="home-title">
@@ -28,11 +39,6 @@ export function HomeScreen({
           <span>四种题型混合</span>
         </div>
 
-        <button className="primary-button start-button" type="button" onClick={onStart}>
-          开始学习
-        </button>
-
-        <StorageNotice message={storageWarning} />
       </div>
 
       <section className="progress-summary" aria-labelledby="progress-title">
@@ -73,6 +79,22 @@ export function HomeScreen({
           </div>
         </dl>
       </section>
+
+      <div className="home-primary-action">
+        <button
+          className="primary-button start-button"
+          type="button"
+          onClick={onStart}
+        >
+          开始学习
+        </button>
+        <StorageNotice message={storageWarning} />
+      </div>
+
+      <BackupPanel
+        currentProgress={progress}
+        onConfirmImport={onConfirmImport}
+      />
     </section>
   )
 }

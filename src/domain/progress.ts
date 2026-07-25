@@ -239,7 +239,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function isCanonicalIsoString(value: unknown): value is string {
+export function isCanonicalIsoString(value: unknown): value is string {
   if (typeof value !== 'string') {
     return false
   }
@@ -284,8 +284,14 @@ export function validateProgressDocument(
 
   const validRegionIds = new Set(regions.map((region) => region.id))
   const validatedItems: Record<string, ProgressItem> = {}
+  const dangerousKeys = new Set(['__proto__', 'prototype', 'constructor'])
 
   for (const [itemId, itemValue] of Object.entries(value.items)) {
+    if (dangerousKeys.has(itemId)) {
+      issues.push(`${itemId}不是允许的学习单元ID`)
+      continue
+    }
+
     if (!isRecord(itemValue)) {
       issues.push(`${itemId}必须是对象`)
       continue

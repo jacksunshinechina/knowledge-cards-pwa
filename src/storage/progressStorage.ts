@@ -10,6 +10,7 @@ export const PROGRESS_STORAGE_KEY = 'knowledge-cards:progress:v1'
 export interface StorageLike {
   getItem(key: string): string | null
   setItem(key: string, value: string): void
+  removeItem(key: string): void
 }
 
 export interface LoadProgressResult {
@@ -125,6 +126,61 @@ export function saveProgress(
     return {
       isSaved: false,
       warning: '本机进度保存失败，但本轮学习可以继续。',
+    }
+  }
+}
+
+export function replaceProgressAtomically(
+  document: ProgressDocument,
+  storage?: StorageLike | null,
+): SaveProgressResult {
+  const resolvedStorage = resolveStorage(storage)
+
+  if (!resolvedStorage) {
+    return {
+      isSaved: false,
+      warning: '浏览器无法保存导入的学习进度。',
+    }
+  }
+
+  let previousValue: string | null
+
+  try {
+    previousValue = resolvedStorage.getItem(PROGRESS_STORAGE_KEY)
+  } catch {
+    return {
+      isSaved: false,
+      warning: '无法读取当前本机进度，导入已取消。',
+    }
+  }
+
+  const nextValue = JSON.stringify(document)
+
+  try {
+    resolvedStorage.setItem(PROGRESS_STORAGE_KEY, nextValue)
+
+    if (resolvedStorage.getItem(PROGRESS_STORAGE_KEY) !== nextValue) {
+      throw new Error('写入后校验失败')
+    }
+
+    return { isSaved: true, warning: null }
+  } catch {
+    try {
+      if (previousValue === null) {
+        resolvedStorage.removeItem(PROGRESS_STORAGE_KEY)
+      } else {
+        resolvedStorage.setItem(PROGRESS_STORAGE_KEY, previousValue)
+      }
+    } catch {
+      return {
+        isSaved: false,
+        warning: '导入写入失败，且无法确认旧进度是否完整，请勿刷新页面。',
+      }
+    }
+
+    return {
+      isSaved: false,
+      warning: '导入写入失败，原有学习进度已保留。',
     }
   }
 }

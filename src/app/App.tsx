@@ -25,6 +25,10 @@ import {
   loadProgress,
   saveProgress,
 } from '../storage/progressStorage'
+import {
+  applyProgressImport,
+  type ImportCommitResult,
+} from '../storage/progressImport'
 import './App.css'
 
 type AppScreen = 'home' | 'quiz' | 'result'
@@ -34,7 +38,9 @@ export function App() {
   const [loadedProgress] = useState(() => loadProgress(regions))
   const [screen, setScreen] = useState<AppScreen>('home')
   const [progress, setProgress] = useState(loadedProgress.document)
-  const [storageCanSave] = useState(loadedProgress.canSave)
+  const [storageCanSave, setStorageCanSave] = useState(
+    loadedProgress.canSave,
+  )
   const [storageWarning, setStorageWarning] = useState<string | null>(
     loadedProgress.warning,
   )
@@ -170,6 +176,25 @@ export function App() {
     setCurrentProgressItem(null)
   }
 
+  function importProgress(
+    importedProgress: typeof progress,
+  ): ImportCommitResult {
+    const result = applyProgressImport(
+      progress,
+      importedProgress,
+      true,
+    )
+
+    if (result.isImported) {
+      setProgress(result.progress)
+      setSummaryNow(new Date())
+      setStorageCanSave(true)
+      setStorageWarning(null)
+    }
+
+    return result
+  }
+
   const currentQuestion = round[questionIndex]
   const progressSummary = getProgressSummary(
     progress,
@@ -184,6 +209,8 @@ export function App() {
           onStart={startRound}
           progressSummary={progressSummary}
           storageWarning={storageWarning}
+          progress={progress}
+          onConfirmImport={importProgress}
         />
       )}
       {screen === 'quiz' && currentQuestion && (

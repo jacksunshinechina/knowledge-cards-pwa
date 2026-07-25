@@ -22,6 +22,7 @@
   --color-incorrect-surface: #fee2e2;
   --color-incorrect-border: #b4232d;
   --color-incorrect-text: #7a1720;
+  --color-incorrect-action: #971f28;
   --color-attention-surface: #fff7d6;
   --color-attention-border: #b7791f;
   --color-attention-text: #70450b;
@@ -56,6 +57,7 @@
     --color-incorrect-surface: #501827;
     --color-incorrect-border: #fb7185;
     --color-incorrect-text: #fff0f3;
+    --color-incorrect-action: #ff9aaa;
     --color-attention-surface: #443515;
     --color-attention-border: #eab308;
     --color-attention-text: #fff4bd;

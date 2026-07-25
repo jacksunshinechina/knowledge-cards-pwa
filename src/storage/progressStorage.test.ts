@@ -21,6 +21,10 @@ class MemoryStorage implements StorageLike {
   setItem(key: string, value: string) {
     this.values.set(key, value)
   }
+
+  removeItem(key: string) {
+    this.values.delete(key)
+  }
 }
 
 const now = new Date('2026-07-25T06:00:00.000Z')
@@ -118,6 +122,7 @@ describe('本地进度存储', () => {
       setItem: () => {
         throw new Error('quota')
       },
+      removeItem: () => undefined,
     }
 
     expect(() => saveProgress(createValidDocument(), failingStorage)).not.toThrow()
