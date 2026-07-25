@@ -1,3 +1,4 @@
+import type { KnowledgeField } from './knowledge'
 import type { ProvinceLevelRegion } from './region'
 
 export const questionTypes = [
@@ -8,7 +9,6 @@ export const questionTypes = [
 ] as const
 
 export type QuestionType = (typeof questionTypes)[number]
-export type KnowledgeField = 'abbreviations' | 'capital'
 export type RandomSource = () => number
 
 export interface QuizQuestion {
@@ -47,24 +47,24 @@ export function formatAbbreviations(
 export function getKnowledgeField(type: QuestionType): KnowledgeField {
   return type === 'name-to-abbreviation' ||
     type === 'abbreviation-to-name'
-    ? 'abbreviations'
+    ? 'abbreviation'
     : 'capital'
 }
 
 export function getKnowledgePointLabel(question: QuizQuestion): string {
-  return question.knowledgeField === 'abbreviations'
+  return question.knowledgeField === 'abbreviation'
     ? `${question.region.name}的简称`
     : `${question.region.name}的省级行政中心`
 }
 
 export function getKnowledgePointAnswer(question: QuizQuestion): string {
-  return question.knowledgeField === 'abbreviations'
+  return question.knowledgeField === 'abbreviation'
     ? formatAbbreviations(question.region.abbreviations)
     : question.region.capital
 }
 
 export function getReinforcementMessage(question: QuizQuestion): string {
-  if (question.knowledgeField === 'abbreviations') {
+  if (question.knowledgeField === 'abbreviation') {
     return `记住：${question.region.name}简称${formatAbbreviations(question.region.abbreviations)}。`
   }
 

@@ -105,32 +105,95 @@
   font-size: 1.0625rem;
 }
 
-.home-facts {
+.progress-summary {
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.progress-summary-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.progress-summary-heading .eyebrow {
+  margin-bottom: 0.25rem;
+}
+
+.progress-summary-heading h2 {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: 1.125rem;
+}
+
+.progress-summary-heading > strong {
+  color: var(--color-primary);
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-summary > progress {
+  width: 100%;
+  height: 0.5rem;
+  margin: 0.875rem 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  appearance: none;
+  background: var(--color-progress-track);
+}
+
+.progress-summary > progress::-webkit-progress-bar {
+  background: var(--color-progress-track);
+}
+
+.progress-summary > progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--color-primary-button);
+}
+
+.progress-summary > progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--color-primary-button);
+}
+
+.progress-facts {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 0.5rem;
   margin: 0;
 }
 
-.home-facts div {
+.progress-facts div {
   min-width: 0;
-  padding: 1rem 0.5rem;
+  padding: 0.75rem;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
+  border-radius: 0.875rem;
   background: var(--color-surface-soft);
-  text-align: center;
 }
 
-.home-facts dt {
-  color: var(--color-primary);
-  font-size: clamp(1.375rem, 7vw, 2rem);
+.progress-facts dt {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.progress-facts dd {
+  margin: 0.3rem 0 0;
+  color: var(--color-heading);
+  font-size: 1.375rem;
   font-weight: 850;
 }
 
-.home-facts dd {
-  margin: 0.25rem 0 0;
-  color: var(--color-muted);
-  font-size: clamp(0.75rem, 3vw, 0.875rem);
+.progress-facts .progress-fact--accent {
+  border-color: var(--color-primary);
+}
+
+.progress-facts .progress-fact--accent dd {
+  color: var(--color-primary);
 }
 
 .quiz-screen {
@@ -206,10 +269,23 @@
 }
 
 .question-instruction {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0;
   color: var(--color-muted);
   font-size: 0.875rem;
   font-weight: 700;
+}
+
+.retry-badge {
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-attention-surface);
+  color: var(--color-attention-text);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
 }
 
 .question-card h2 {
@@ -348,9 +424,20 @@
 
 .knowledge-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
   margin: 0.875rem 0 0;
+}
+
+.storage-notice {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--color-attention-border);
+  border-radius: 0.75rem;
+  background: var(--color-attention-surface);
+  color: var(--color-attention-text);
+  font-size: 0.8125rem;
+  line-height: 1.55;
 }
 
 .knowledge-grid div {
@@ -437,6 +524,32 @@
 .score-grid dd span {
   font-size: 0.45em;
   letter-spacing: normal;
+}
+
+.round-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-soft);
+}
+
+.round-details div {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.round-details dt {
+  color: var(--color-muted);
+}
+
+.round-details dd {
+  margin: 0;
+  color: var(--color-heading);
+  font-weight: 800;
 }
 
 .review-card {
@@ -542,6 +655,14 @@
     min-height: 4.25rem;
   }
 
+  .knowledge-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .progress-facts {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
   .result-actions {
     grid-template-columns: 1fr 1fr;
   }
@@ -554,13 +675,17 @@
     align-items: stretch;
   }
 
-  .home-facts {
+  .progress-summary {
+    display: grid;
+    align-content: center;
+  }
+
+  .progress-facts {
     grid-template-columns: 1fr;
   }
 
-  .home-facts div {
-    display: grid;
-    align-content: center;
+  .progress-summary > progress {
+    margin-block: 1rem;
   }
 }
 

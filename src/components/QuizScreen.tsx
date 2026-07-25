@@ -1,11 +1,16 @@
+import type { ProgressItem } from '../domain/progress'
 import type { QuizQuestion } from '../domain/quiz'
+import type { StudyQuestion } from '../domain/studyRound'
 import { KnowledgeCard } from './KnowledgeCard'
+import { StorageNotice } from './StorageNotice'
 
 interface QuizScreenProps {
-  readonly question: QuizQuestion
+  readonly question: StudyQuestion
   readonly questionNumber: number
   readonly totalQuestions: number
   readonly selectedAnswer: string | null
+  readonly progressItem: ProgressItem | null
+  readonly storageWarning: string | null
   readonly onSelectAnswer: (answer: string) => void
   readonly onNext: () => void
 }
@@ -35,6 +40,8 @@ export function QuizScreen({
   questionNumber,
   totalQuestions,
   selectedAnswer,
+  progressItem,
+  storageWarning,
   onSelectAnswer,
   onNext,
 }: QuizScreenProps) {
@@ -63,7 +70,12 @@ export function QuizScreen({
       />
 
       <div className="question-card">
-        <p className="question-instruction">{question.instruction}</p>
+        <p className="question-instruction">
+          {question.kind === 'retry' && (
+            <span className="retry-badge">错题重练</span>
+          )}
+          {question.instruction}
+        </p>
         <h2 id="question-title">{question.prompt}</h2>
 
         <div
@@ -106,13 +118,23 @@ export function QuizScreen({
                 正确答案是 <b>{question.correctAnswer}</b>
               </span>
             )}
+            {!isCorrect && question.kind === 'base' && (
+              <span>本轮稍后会再练一次。</span>
+            )}
           </div>
 
-          <KnowledgeCard question={question} />
+          {progressItem && (
+            <KnowledgeCard
+              question={question}
+              progressItem={progressItem}
+            />
+          )}
 
           <button className="primary-button next-button" type="button" onClick={onNext}>
             {isLastQuestion ? '查看本轮结果' : '下一题'}
           </button>
+
+          <StorageNotice message={storageWarning} />
         </div>
       )}
     </section>

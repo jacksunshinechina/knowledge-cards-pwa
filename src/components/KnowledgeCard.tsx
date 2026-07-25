@@ -3,13 +3,25 @@ import {
   getReinforcementMessage,
   type QuizQuestion,
 } from '../domain/quiz'
+import type { ProgressItem } from '../domain/progress'
 import { regionCategoryLabels } from '../domain/region'
 
 interface KnowledgeCardProps {
   readonly question: QuizQuestion
+  readonly progressItem: ProgressItem
 }
 
-export function KnowledgeCard({ question }: KnowledgeCardProps) {
+function formatDueDate(dueAt: string): string {
+  return new Intl.DateTimeFormat('zh-CN', {
+    month: 'long',
+    day: 'numeric',
+  }).format(new Date(dueAt))
+}
+
+export function KnowledgeCard({
+  question,
+  progressItem,
+}: KnowledgeCardProps) {
   const { region } = question
 
   return (
@@ -31,6 +43,14 @@ export function KnowledgeCard({ question }: KnowledgeCardProps) {
         <div>
           <dt>类别</dt>
           <dd>{regionCategoryLabels[region.category]}</dd>
+        </div>
+        <div>
+          <dt>复习等级</dt>
+          <dd>{progressItem.level} / 5</dd>
+        </div>
+        <div>
+          <dt>下次复习</dt>
+          <dd>{formatDueDate(progressItem.dueAt)}</dd>
         </div>
       </dl>
 

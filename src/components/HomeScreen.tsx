@@ -1,10 +1,18 @@
 import { DEFAULT_ROUND_SIZE } from '../domain/quiz'
+import type { ProgressSummary } from '../domain/progress'
+import { StorageNotice } from './StorageNotice'
 
 interface HomeScreenProps {
   readonly onStart: () => void
+  readonly progressSummary: ProgressSummary
+  readonly storageWarning: string | null
 }
 
-export function HomeScreen({ onStart }: HomeScreenProps) {
+export function HomeScreen({
+  onStart,
+  progressSummary,
+  storageWarning,
+}: HomeScreenProps) {
   return (
     <section className="home-screen" aria-labelledby="home-title">
       <div className="home-copy">
@@ -23,22 +31,48 @@ export function HomeScreen({ onStart }: HomeScreenProps) {
         <button className="primary-button start-button" type="button" onClick={onStart}>
           开始学习
         </button>
+
+        <StorageNotice message={storageWarning} />
       </div>
 
-      <dl className="home-facts" aria-label="学习范围">
-        <div>
-          <dt>34</dt>
-          <dd>省级行政区</dd>
+      <section className="progress-summary" aria-labelledby="progress-title">
+        <div className="progress-summary-heading">
+          <div>
+            <p className="eyebrow">长期学习进度</p>
+            <h2 id="progress-title">总体掌握度</h2>
+          </div>
+          <strong>{progressSummary.masteryPercent}%</strong>
         </div>
-        <div>
-          <dt>3</dt>
-          <dd>核心知识</dd>
-        </div>
-        <div>
-          <dt>4</dt>
-          <dd>练习题型</dd>
-        </div>
-      </dl>
+
+        <progress
+          value={progressSummary.masteryPercent}
+          max={100}
+          aria-label={`总体掌握度${progressSummary.masteryPercent}%`}
+        />
+
+        <dl className="progress-facts">
+          <div className="progress-fact--accent">
+            <dt>今日待复习</dt>
+            <dd>{progressSummary.dueCount}</dd>
+          </div>
+          <div>
+            <dt>尚未学习</dt>
+            <dd>{progressSummary.unlearnedCount}</dd>
+          </div>
+          <div>
+            <dt>已开始学习</dt>
+            <dd>{progressSummary.studiedCount}</dd>
+          </div>
+          <div>
+            <dt>熟练掌握</dt>
+            <dd>{progressSummary.masteredCount}</dd>
+          </div>
+          <div>
+            <dt>知识点总数</dt>
+            <dd>{progressSummary.totalCount}</dd>
+          </div>
+        </dl>
+      </section>
     </section>
   )
 }

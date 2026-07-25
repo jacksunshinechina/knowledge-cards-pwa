@@ -1,30 +1,31 @@
 import {
   getKnowledgePointAnswer,
   getKnowledgePointLabel,
-  type QuizQuestion,
 } from '../domain/quiz'
-
-export interface RoundAnswer {
-  readonly question: QuizQuestion
-  readonly selectedAnswer: string
-  readonly isCorrect: boolean
-}
+import {
+  getRoundStatistics,
+  type RoundAnswer,
+} from '../domain/studyRound'
+import { StorageNotice } from './StorageNotice'
 
 interface ResultScreenProps {
   readonly answers: readonly RoundAnswer[]
   readonly onRestart: () => void
   readonly onHome: () => void
+  readonly storageWarning: string | null
 }
 
 export function ResultScreen({
   answers,
   onRestart,
   onHome,
+  storageWarning,
 }: ResultScreenProps) {
-  const correctCount = answers.filter((answer) => answer.isCorrect).length
-  const wrongAnswers = answers.filter((answer) => !answer.isCorrect)
-  const accuracy =
-    answers.length === 0 ? 0 : Math.round((correctCount / answers.length) * 100)
+  const statistics = getRoundStatistics(answers)
+  const wrongAnswers = answers.filter(
+    (answer) =>
+      answer.question.kind === 'base' && !answer.isCorrect,
+  )
 
   return (
     <section className="result-screen" aria-labelledby="result-title">
@@ -38,14 +39,34 @@ export function ResultScreen({
 
       <dl className="score-grid" aria-label="本轮成绩">
         <div>
-          <dt>答对</dt>
+          <dt>基础题答对</dt>
           <dd>
-            {correctCount}<span> / {answers.length}</span>
+            {statistics.baseCorrectCount}
+            <span> / {statistics.baseQuestionCount}</span>
           </dd>
         </div>
         <div>
-          <dt>正确率</dt>
-          <dd>{accuracy}<span>%</span></dd>
+          <dt>基础题正确率</dt>
+          <dd>{statistics.baseAccuracy}<span>%</span></dd>
+        </div>
+        <div>
+          <dt>重练题数</dt>
+          <dd>{statistics.retryQuestionCount}</dd>
+        </div>
+        <div>
+          <dt>已重新答对</dt>
+          <dd>{statistics.retrainedCorrectCount}<span> 项</span></dd>
+        </div>
+      </dl>
+
+      <dl className="round-details" aria-label="本轮详情">
+        <div>
+          <dt>实际作答</dt>
+          <dd>{statistics.actualAnswerCount} 题</dd>
+        </div>
+        <div>
+          <dt>涉及到期知识点</dt>
+          <dd>{statistics.dueKnowledgeCount} 项</dd>
         </div>
       </dl>
 
@@ -77,6 +98,8 @@ export function ResultScreen({
           返回首页
         </button>
       </div>
+
+      <StorageNotice message={storageWarning} />
     </section>
   )
 }

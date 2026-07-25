@@ -22,6 +22,9 @@
   --color-incorrect-surface: #fee2e2;
   --color-incorrect-border: #b4232d;
   --color-incorrect-text: #7a1720;
+  --color-attention-surface: #fff7d6;
+  --color-attention-border: #b7791f;
+  --color-attention-text: #70450b;
   --color-on-status: #ffffff;
   --radius-medium: 1rem;
   --radius-large: 1.5rem;
@@ -53,6 +56,9 @@
     --color-incorrect-surface: #501827;
     --color-incorrect-border: #fb7185;
     --color-incorrect-text: #fff0f3;
+    --color-attention-surface: #443515;
+    --color-attention-border: #eab308;
+    --color-attention-text: #fff4bd;
     --color-on-status: #071d1b;
     --shadow-card: 0 1rem 3rem rgb(0 0 0 / 20%);
     --shadow-soft: 0 0.5rem 1.5rem rgb(0 0 0 / 14%);
