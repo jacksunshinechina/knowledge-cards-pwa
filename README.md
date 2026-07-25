@@ -1,0 +1,104 @@
+# 知识卡
+
+面向初中生的中国省级行政区知识卡 PWA。应用以 iPhone 和 iPad 为主要设备，
+不使用后端、账号或云数据库，学习进度保存在本机。
+
+当前完成阶段一：React/TypeScript/Vite 工程骨架、34 个省级行政区数据基线、
+数据校验测试、基础 PWA 配置和 GitHub Pages 部署配置。学习和复习界面尚未实现。
+
+## 开发环境
+
+- Node.js 24.18.0（见 `.nvmrc`）
+- npm 11.16.0 或兼容版本
+
+使用 nvm 时：
+
+```bash
+nvm use
+npm ci
+```
+
+常用命令：
+
+```bash
+npm run dev
+npm run typecheck
+npm test
+npm run build
+npm run preview
+```
+
+本地访问 Vite 输出的地址时需要注意，本项目的 base path 当前固定为
+`/knowledge-cards-pwa/`。
+
+## 数据口径
+
+`src/data/regions.json` 保存 34 个省级行政区的静态知识数据：
+
+- 23 个省，包括台湾省
+- 5 个自治区
+- 4 个直辖市
+- 2 个特别行政区
+
+每条数据包含：
+
+```text
+id
+name
+abbreviations[]
+capital
+category
+```
+
+`capital` 在界面中统一表示“省级行政中心”。多简称保存在同一个数组中，例如
+四川省为 `["川", "蜀"]`。静态知识数据不包含任何学习状态。
+
+`src/data/validateRegions.ts` 会检查：
+
+- 数据恰好为 34 条
+- ID 和名称唯一
+- 必填字段完整
+- 类别有效
+- 简称数组非空、元素有效且内部不重复
+- 跨行政区简称冲突会被列出并判定为校验失败
+
+应用加载数据时会执行同一套校验，Vitest 也覆盖正常数据和主要失败分支。
+
+## 目录
+
+```text
+src/
+├── app/       应用入口视图；阶段一仅显示数据就绪状态
+├── data/      静态行政区数据、加载入口和数据校验
+├── domain/    与界面和存储无关的领域类型
+└── styles/    全局样式变量与基础样式
+```
+
+后续阶段再增加出题、复习调度、本地存储和导入导出模块。
+
+## PWA
+
+基础 manifest 和 Service Worker 由 `vite-plugin-pwa` 生成。当前阶段会预缓存构建
+产物，但尚未添加最终的 192、512、maskable 和 Apple Touch 图标，也未完成
+iOS 真机离线验收。
+
+应用名称、GitHub Pages 仓库名、Vite base、PWA scope 和 start URL 集中定义在
+`app.config.ts`。如果仓库改名，只需要修改该文件中的 `repositoryName`。
+
+## GitHub Pages
+
+`.github/workflows/deploy-pages.yml` 会在 `main` 分支推送后：
+
+1. 使用 `.nvmrc` 指定的 Node.js 版本执行 `npm ci`
+2. 运行类型检查和测试
+3. 创建生产构建
+4. 上传并部署 `dist`
+
+首次部署前，需要在 GitHub 仓库设置中把 Pages 的 Source 设为 GitHub Actions。
+本项目没有执行 GitHub 登录、创建远程仓库或推送。
+
+## 阶段边界
+
+阶段二计划实现四种四选一题型、默认每轮 10 题、答题反馈、完整知识卡展示和
+基础移动端学习流程。Leitner 调度、本地进度、导入导出和最终 PWA 验收将在之后
+的对应阶段完成。

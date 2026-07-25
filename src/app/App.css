@@ -1,0 +1,44 @@
+.app-shell {
+  display: grid;
+  min-height: 100svh;
+  padding:
+    max(1.5rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1.5rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  place-items: center;
+}
+
+.status-card {
+  width: min(100%, 34rem);
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid var(--color-border);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.status-card h1 {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: clamp(2.25rem, 10vw, 4rem);
+  letter-spacing: -0.04em;
+}
+
+.summary {
+  margin: 1.5rem 0 0;
+  font-size: 1.125rem;
+}
+
+.note {
+  margin: 0.5rem 0 0;
+  color: var(--color-muted);
+}
