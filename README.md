@@ -3,8 +3,8 @@
 面向初中生的中国省级行政区知识卡 PWA。应用以 iPhone 和 iPad 为主要设备，
 不使用后端、账号或云数据库，学习进度保存在本机。
 
-当前完成阶段四：在长期进度基础上，已经实现 JSON 备份导出、完整校验、导入
-预览、二次确认和失败回滚。
+当前完成阶段五：在学习、长期进度和 JSON 备份基础上，已经完善正式图标、
+安装说明、用户确认式版本更新、网络状态提示和生产构建离线检查。
 
 ## 开发环境
 
@@ -171,12 +171,82 @@ knowledge-cards-progress-YYYY-MM-DD-HHmm.json
 
 ## PWA
 
-基础 manifest 和 Service Worker 由 `vite-plugin-pwa` 生成。当前阶段会预缓存构建
-产物，但尚未添加最终的 192、512、maskable 和 Apple Touch 图标，也未完成
-iOS 真机离线验收。
+manifest 和 Service Worker 由 `vite-plugin-pwa` 生成。应用使用本地资源，不依赖
+远程字体、CDN、分析服务或第三方接口。生产构建会预缓存应用外壳、静态教材数据
+所在的 JavaScript、样式、manifest 和正式图标。
+
+正式图标使用蓝绿色背景、叠放知识卡和复习循环符号，不含小字号文字，重要图形
+位于 maskable 安全区域内。实际安装使用以下 PNG：
+
+```text
+public/icons/app-icon-192.png
+public/icons/app-icon-512.png
+public/icons/app-icon-maskable-512.png
+public/icons/apple-touch-icon.png
+public/icons/favicon-48.png
+```
+
+高分辨率母版保存在 `design/app-icon-source.png`。执行以下命令可以在不安装图像
+处理依赖的情况下重新生成各尺寸图标：
+
+```bash
+node scripts/generate-pwa-icons.mjs
+```
+
+Service Worker 使用 `prompt` 更新模式。首次缓存完成不会显示新版本提示；发现
+等待中的新版本后，页面才会显示“发现新版本”。选择“稍后”不会刷新当前页面；
+选择“立即更新”后才会通知新 Service Worker 激活，并由插件在取得控制权时刷新
+一次。页面侧会锁定重复更新请求，更新失败也不会影响旧版本继续使用。
 
 应用名称、GitHub Pages 仓库名、Vite base、PWA scope 和 start URL 集中定义在
 `app.config.ts`。如果仓库改名，只需要修改该文件中的 `repositoryName`。
+
+### 安装到设备
+
+首页“备份与恢复”之后提供折叠式安装说明：
+
+- iPhone/iPad 使用 Safari 的分享菜单选择“添加到主屏幕”
+- 电脑 Chrome/Edge 使用地址栏安装图标或浏览器菜单
+
+iOS 不支持网页直接触发安装，因此应用不会显示无效的“立即安装”按钮。
+
+### 生产预览与离线检查
+
+开发模式不代表完整 PWA 行为。必须先创建生产构建，再启动预览：
+
+```bash
+npm run build
+npm run preview
+```
+
+默认访问地址为：
+
+```text
+http://localhost:4173/knowledge-cards-pwa/
+```
+
+`npm run build` 会自动执行 `scripts/verify-pwa-build.mjs`，检查 manifest、Service
+Worker、图标尺寸、关键预缓存资源、34 条行政区数据，以及意外的临时 Vite 图标、
+远程字体或 CDN 引用。
+
+在浏览器开发者工具的 Application（应用）区域继续检查：
+
+1. Manifest 名称、启动路径和全部图标正常加载。
+2. Service Worker 已注册，Cache Storage 中包含应用外壳和构建资源。
+3. 保持在线并完整打开应用一次。
+4. 在开发者工具中切换为 Offline，然后刷新或重新打开应用。
+5. 离线开始并完成一轮练习，刷新后确认进度仍存在。
+6. 离线导出 JSON，并重新选择文件完成导入预览。
+7. 恢复在线，确认显示“网络已恢复”且进度仍存在。
+
+验证更新提示时，先让浏览器控制生产构建 A；保留页面并创建包含一项安全界面
+改动的生产构建 B，重新加载或在 Service Worker 面板执行 Update。应出现“发现
+新版本”。先验证“稍后”不会刷新或打断练习，再重新触发并验证“立即更新”只刷新
+一次，刷新后长期进度不变。
+
+Service Worker 缓存保存程序文件，`localStorage` 保存学习进度，两者不是同一类
+数据。更新或替换程序缓存不会清除学习进度；但清除浏览器的全部网站数据可能同时
+删除进度，建议定期使用首页的备份功能导出 JSON。
 
 ## GitHub Pages
 
@@ -192,5 +262,6 @@ iOS 真机离线验收。
 
 ## 阶段边界
 
-阶段四不包含智能合并、最终 PWA 图标、完整离线/iOS验收、远程仓库或云同步。
-后续阶段再完成最终视觉资产和 PWA 真机验收。
+阶段五不创建远程仓库、不推送代码，也不执行 GitHub Pages 远程部署。由于当前
+没有远程 HTTPS 地址，iPhone/iPad 从主屏幕启动及飞行模式离线使用仍需在下一
+阶段部署后进行真机验收。智能合并、账号、后端和云同步不在本阶段范围内。

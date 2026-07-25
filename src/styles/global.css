@@ -16,6 +16,7 @@ html {
 body {
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   background:
     radial-gradient(circle at 20% 10%, rgb(45 212 191 / 10%), transparent 30rem),
@@ -24,11 +25,15 @@ body {
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
+  font-size: 1rem;
 }
 
 button {

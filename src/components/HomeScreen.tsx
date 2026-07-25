@@ -5,6 +5,7 @@ import type {
 } from '../domain/progress'
 import type { ImportCommitResult } from '../storage/progressImport'
 import { BackupPanel } from './BackupPanel'
+import { InstallInstructions } from './InstallInstructions'
 import { StorageNotice } from './StorageNotice'
 
 interface HomeScreenProps {
@@ -95,6 +96,8 @@ export function HomeScreen({
         currentProgress={progress}
         onConfirmImport={onConfirmImport}
       />
+
+      <InstallInstructions />
     </section>
   )
 }

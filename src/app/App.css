@@ -2,10 +2,10 @@
   width: 100%;
   min-height: 100svh;
   padding:
-    max(1rem, env(safe-area-inset-top))
-    max(1rem, env(safe-area-inset-right))
-    max(1.25rem, env(safe-area-inset-bottom))
-    max(1rem, env(safe-area-inset-left));
+    calc(1rem + env(safe-area-inset-top))
+    calc(1rem + env(safe-area-inset-right))
+    calc(1.25rem + env(safe-area-inset-bottom))
+    calc(1rem + env(safe-area-inset-left));
 }
 
 .home-screen,
@@ -372,6 +372,169 @@
   font-weight: 800;
   line-height: 1.2;
   cursor: pointer;
+}
+
+.install-instructions {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.install-instructions summary {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  color: var(--color-heading);
+  cursor: pointer;
+  list-style: none;
+}
+
+.install-instructions summary::-webkit-details-marker {
+  display: none;
+}
+
+.install-instructions summary .eyebrow {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.install-instructions summary > span:last-child {
+  flex: none;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.install-instructions[open] summary {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.install-instructions-content {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.install-instructions-content h3 {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: 0.9375rem;
+}
+
+.install-instructions-content ol {
+  margin: 0.75rem 0 0;
+  padding-left: 1.4rem;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  line-height: 1.75;
+}
+
+.app-notice-stack {
+  position: fixed;
+  z-index: 10;
+  right: calc(0.75rem + env(safe-area-inset-right));
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  left: calc(0.75rem + env(safe-area-inset-left));
+  display: grid;
+  gap: 0.625rem;
+  width: min(
+    calc(100% - 1.5rem - env(safe-area-inset-left) - env(safe-area-inset-right)),
+    32rem
+  );
+  margin-left: auto;
+  pointer-events: none;
+}
+
+.pwa-notice,
+.network-notice {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  box-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 18%);
+  pointer-events: auto;
+}
+
+.pwa-notice {
+  display: grid;
+  gap: 0.875rem;
+  padding: 1rem;
+}
+
+.pwa-notice strong {
+  color: var(--color-heading);
+}
+
+.pwa-notice p,
+.network-notice p {
+  margin: 0.25rem 0 0;
+  color: var(--color-text);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.pwa-notice--error {
+  border-color: var(--color-attention-border);
+  background: var(--color-attention-surface);
+}
+
+.pwa-notice--error p {
+  margin: 0;
+  color: var(--color-attention-text);
+}
+
+.pwa-notice-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.notice-button {
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.notice-dismiss {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--color-primary);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.network-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
+}
+
+.network-notice p {
+  margin: 0;
+}
+
+.network-notice--offline {
+  border-color: var(--color-attention-border);
+  background: var(--color-attention-surface);
+}
+
+.network-notice--offline p {
+  color: var(--color-attention-text);
+}
+
+.network-notice--online {
+  border-color: var(--color-correct-border);
+  background: var(--color-correct-surface);
+}
+
+.network-notice--online p {
+  color: var(--color-correct-text);
 }
 
 .quiz-screen {
@@ -819,10 +982,10 @@
 @media (min-width: 42rem) {
   .app-shell {
     padding:
-      max(1.5rem, env(safe-area-inset-top))
-      max(2rem, env(safe-area-inset-right))
-      max(2rem, env(safe-area-inset-bottom))
-      max(2rem, env(safe-area-inset-left));
+      calc(1.5rem + env(safe-area-inset-top))
+      calc(2rem + env(safe-area-inset-right))
+      calc(2rem + env(safe-area-inset-bottom))
+      calc(2rem + env(safe-area-inset-left));
   }
 
   .answer-grid {
@@ -848,6 +1011,15 @@
   .backup-actions {
     grid-template-columns: 1fr 1fr;
   }
+
+  .install-instructions-content {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pwa-notice {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
 }
 
 @media (min-width: 62rem) and (orientation: landscape) {
@@ -871,7 +1043,8 @@
   }
 
   .home-primary-action,
-  .backup-panel {
+  .backup-panel,
+  .install-instructions {
     grid-column: 1 / -1;
   }
 }

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { HomeScreen } from '../components/HomeScreen'
+import { NetworkStatusNotice } from '../components/NetworkStatusNotice'
+import { PwaUpdatePrompt } from '../components/PwaUpdatePrompt'
 import {
   ResultScreen,
 } from '../components/ResultScreen'
@@ -233,6 +235,10 @@ export function App() {
           storageWarning={storageWarning}
         />
       )}
+      <div className="app-notice-stack">
+        <NetworkStatusNotice />
+        <PwaUpdatePrompt />
+      </div>
     </main>
   )
 }
