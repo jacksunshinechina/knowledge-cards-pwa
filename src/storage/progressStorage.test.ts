@@ -3,6 +3,7 @@ import { regions } from '../data/regions'
 import {
   createEmptyProgressDocument,
   recordStudyResult,
+  setKnowledgeUnitTooEasy,
 } from '../domain/progress'
 import {
   loadProgress,
@@ -61,6 +62,21 @@ describe('本地进度存储', () => {
       warning: null,
       canSave: true,
     })
+  })
+
+  it('太简单了标记通过localStorage长期保存', () => {
+    const storage = new MemoryStorage()
+    const document = setKnowledgeUnitTooEasy(
+      createValidDocument(),
+      'beijing:abbreviation',
+      true,
+      now,
+    )
+
+    expect(saveProgress(document, storage).isSaved).toBe(true)
+    expect(
+      loadProgress(regions, { storage, now }).document.tooEasyUnitIds,
+    ).toEqual(['beijing:abbreviation'])
   })
 
   it('损坏JSON安全回退且不删除原始数据', () => {

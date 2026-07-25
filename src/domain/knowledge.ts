@@ -28,3 +28,24 @@ export function createKnowledgeUnits(
     })),
   )
 }
+
+export function getKnowledgeUnitDisplayName(
+  unitId: string,
+  regions: readonly ProvinceLevelRegion[],
+): string | null {
+  const unit = createKnowledgeUnits(regions).find(({ id }) => id === unitId)
+
+  if (!unit) {
+    return null
+  }
+
+  const region = regions.find(({ id }) => id === unit.regionId)
+
+  if (!region) {
+    return null
+  }
+
+  return `${region.name}的${
+    unit.field === 'abbreviation' ? '简称' : '省级行政中心'
+  }`
+}

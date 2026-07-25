@@ -10,6 +10,7 @@ import {
   type RandomSource,
 } from './quiz'
 import {
+  getTooEasyUnitIds,
   isDueOnLocalDate,
   type ProgressDocument,
 } from './progress'
@@ -138,12 +139,16 @@ export function generatePrioritizedQuizRound(
   now: Date,
   roundSize: number,
   random: RandomSource = Math.random,
+  excludedUnitIds: ReadonlySet<string> = new Set(),
 ): StudyQuestion[] {
   if (!Number.isInteger(roundSize) || roundSize <= 0) {
     throw new Error('一轮题数必须是正整数')
   }
 
-  const units = createKnowledgeUnits(regions)
+  const filteredIds = new Set(getTooEasyUnitIds(progress))
+  const units = createKnowledgeUnits(regions).filter(
+    (unit) => !filteredIds.has(unit.id) && !excludedUnitIds.has(unit.id),
+  )
   const priorities: readonly StudyPriority[] = ['due', 'unlearned', 'extra']
   const selectedFieldCounts: Record<KnowledgeField, number> = {
     abbreviation: 0,
@@ -173,10 +178,6 @@ export function generatePrioritizedQuizRound(
     selectedUnits.push(
       ...chosenUnits.map((unit) => ({ unit, priority })),
     )
-  }
-
-  if (selectedUnits.length < roundSize) {
-    throw new Error(`只有${selectedUnits.length}个可用知识单元，无法生成${roundSize}题`)
   }
 
   const typeCounts: Record<QuestionType, number> = {
@@ -229,7 +230,12 @@ export function createRetryQuestion(
 export function appendRetryAtRoundEnd(
   round: readonly StudyQuestion[],
   retry: StudyQuestion,
+  filteredUnitIds: readonly string[] = [],
 ): StudyQuestion[] {
+  if (filteredUnitIds.includes(retry.knowledgeKey)) {
+    return [...round]
+  }
+
   const alreadyScheduled = round.some(
     (question) =>
       question.kind === 'retry' &&
@@ -237,6 +243,48 @@ export function appendRetryAtRoundEnd(
   )
 
   return alreadyScheduled ? [...round] : [...round, retry]
+}
+
+export function removeFilteredUnitAndRefillRound(
+  round: readonly StudyQuestion[],
+  currentIndex: number,
+  filteredUnitId: string,
+  regions: readonly ProvinceLevelRegion[],
+  progress: ProgressDocument,
+  now: Date,
+  baseTarget: number,
+  random: RandomSource = Math.random,
+): StudyQuestion[] {
+  const answered = round.slice(0, currentIndex)
+  const remaining = round
+    .slice(currentIndex + 1)
+    .filter((question) => question.knowledgeKey !== filteredUnitId)
+  const remainingBase = remaining.filter(({ kind }) => kind === 'base')
+  const remainingRetries = remaining.filter(({ kind }) => kind === 'retry')
+  const kept = [...answered, ...remainingBase, ...remainingRetries]
+  const keptBaseCount = kept.filter(({ kind }) => kind === 'base').length
+  const excludedUnitIds = new Set(
+    kept.map((question) => question.knowledgeKey),
+  )
+  const replacementCount = Math.max(0, baseTarget - keptBaseCount)
+  const replacements =
+    replacementCount === 0
+      ? []
+      : generatePrioritizedQuizRound(
+          regions,
+          progress,
+          now,
+          replacementCount,
+          random,
+          excludedUnitIds,
+        )
+
+  return [
+    ...answered,
+    ...remainingBase,
+    ...replacements,
+    ...remainingRetries,
+  ]
 }
 
 export function getRoundStatistics(

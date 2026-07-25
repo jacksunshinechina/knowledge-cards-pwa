@@ -27,10 +27,13 @@ export interface ProgressDocument {
   readonly schemaVersion: 1
   readonly updatedAt: string
   readonly items: Readonly<Record<string, ProgressItem>>
+  readonly tooEasyUnitIds?: readonly string[]
 }
 
 export interface ProgressSummary {
   readonly totalCount: number
+  readonly filteredCount: number
+  readonly participatingCount: number
   readonly dueCount: number
   readonly unlearnedCount: number
   readonly studiedCount: number
@@ -143,6 +146,52 @@ export function createEmptyProgressDocument(now = new Date()): ProgressDocument 
     schemaVersion: PROGRESS_SCHEMA_VERSION,
     updatedAt: toIsoString(now),
     items: {},
+    tooEasyUnitIds: [],
+  }
+}
+
+export function getTooEasyUnitIds(
+  document: ProgressDocument,
+): readonly string[] {
+  return document.tooEasyUnitIds ?? []
+}
+
+export function isKnowledgeUnitTooEasy(
+  document: ProgressDocument,
+  unitId: string,
+): boolean {
+  return getTooEasyUnitIds(document).includes(unitId)
+}
+
+export function setKnowledgeUnitTooEasy(
+  document: ProgressDocument,
+  unitId: string,
+  isTooEasy: boolean,
+  now = new Date(),
+): ProgressDocument {
+  const ids = new Set(getTooEasyUnitIds(document))
+
+  if (isTooEasy) {
+    ids.add(unitId)
+  } else {
+    ids.delete(unitId)
+  }
+
+  return {
+    ...document,
+    updatedAt: toIsoString(now),
+    tooEasyUnitIds: [...ids].sort(),
+  }
+}
+
+export function restoreAllTooEasyKnowledgeUnits(
+  document: ProgressDocument,
+  now = new Date(),
+): ProgressDocument {
+  return {
+    ...document,
+    updatedAt: toIsoString(now),
+    tooEasyUnitIds: [],
   }
 }
 
@@ -187,6 +236,7 @@ export function recordStudyResult(
         ...document.items,
         [itemId]: item,
       },
+      tooEasyUnitIds: getTooEasyUnitIds(document),
     },
   }
 }
@@ -200,8 +250,13 @@ export function getProgressSummary(
   let studiedCount = 0
   let masteredCount = 0
   let levelTotal = 0
+  const filteredIds = new Set(getTooEasyUnitIds(document))
 
   for (const unit of units) {
+    if (filteredIds.has(unit.id)) {
+      continue
+    }
+
     const item = document.items[unit.id]
 
     if (!item) {
@@ -221,17 +276,21 @@ export function getProgressSummary(
   }
 
   const totalCount = units.length
+  const filteredCount = units.filter((unit) => filteredIds.has(unit.id)).length
+  const participatingCount = totalCount - filteredCount
 
   return {
     totalCount,
+    filteredCount,
+    participatingCount,
     dueCount,
-    unlearnedCount: totalCount - studiedCount,
+    unlearnedCount: participatingCount - studiedCount,
     studiedCount,
     masteredCount,
     masteryPercent:
-      totalCount === 0
+      participatingCount === 0
         ? 0
-        : Math.round((levelTotal / (totalCount * 5)) * 100),
+        : Math.round((levelTotal / (participatingCount * 5)) * 100),
   }
 }
 
@@ -283,6 +342,9 @@ export function validateProgressDocument(
   }
 
   const validRegionIds = new Set(regions.map((region) => region.id))
+  const validUnitIds = new Set(
+    createKnowledgeUnits(regions).map((unit) => unit.id),
+  )
   const validatedItems: Record<string, ProgressItem> = {}
   const dangerousKeys = new Set(['__proto__', 'prototype', 'constructor'])
 
@@ -370,6 +432,24 @@ export function validateProgressDocument(
     return { isValid: false, issues }
   }
 
+  const tooEasyUnitIds = Array.isArray(value.tooEasyUnitIds)
+    ? [
+        ...new Set(
+          value.tooEasyUnitIds.filter(
+            (unitId): unitId is string =>
+              typeof unitId === 'string' && validUnitIds.has(unitId),
+          ),
+        ),
+      ].sort()
+    : []
+
+  if (
+    value.tooEasyUnitIds !== undefined &&
+    !Array.isArray(value.tooEasyUnitIds)
+  ) {
+    return { isValid: false, issues: ['tooEasyUnitIds必须是数组'] }
+  }
+
   return {
     isValid: true,
     issues: [],
@@ -377,6 +457,7 @@ export function validateProgressDocument(
       schemaVersion: PROGRESS_SCHEMA_VERSION,
       updatedAt: value.updatedAt,
       items: validatedItems,
+      tooEasyUnitIds,
     },
   }
 }

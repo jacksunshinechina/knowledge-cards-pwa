@@ -227,6 +227,10 @@ export function BackupPanel({
               <dd>{pendingImport.preview.importedSummary.masteredCount}</dd>
             </div>
             <div>
+              <dt>太简单了</dt>
+              <dd>{pendingImport.preview.importedSummary.filteredCount} 个</dd>
+            </div>
+            <div>
               <dt>备份总体掌握度</dt>
               <dd>{pendingImport.preview.importedSummary.masteryPercent}%</dd>
             </div>

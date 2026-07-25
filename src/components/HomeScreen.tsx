@@ -7,6 +7,7 @@ import type { ImportCommitResult } from '../storage/progressImport'
 import { BackupPanel } from './BackupPanel'
 import { InstallInstructions } from './InstallInstructions'
 import { StorageNotice } from './StorageNotice'
+import { TooEasyManager } from './TooEasyManager'
 
 interface HomeScreenProps {
   readonly onStart: () => void
@@ -16,6 +17,9 @@ interface HomeScreenProps {
   readonly onConfirmImport: (
     progress: ProgressDocument,
   ) => ImportCommitResult
+  readonly tooEasyUnitIds: readonly string[]
+  readonly onRestoreTooEasy: (unitId: string) => void
+  readonly onRestoreAllTooEasy: () => void
 }
 
 export function HomeScreen({
@@ -24,6 +28,9 @@ export function HomeScreen({
   storageWarning,
   progress,
   onConfirmImport,
+  tooEasyUnitIds,
+  onRestoreTooEasy,
+  onRestoreAllTooEasy,
 }: HomeScreenProps) {
   return (
     <section className="home-screen" aria-labelledby="home-title">
@@ -78,6 +85,14 @@ export function HomeScreen({
             <dt>知识点总数</dt>
             <dd>{progressSummary.totalCount}</dd>
           </div>
+          <div>
+            <dt>当前参与学习</dt>
+            <dd>{progressSummary.participatingCount}</dd>
+          </div>
+          <div>
+            <dt>已过滤</dt>
+            <dd>{progressSummary.filteredCount}</dd>
+          </div>
         </dl>
       </section>
 
@@ -86,11 +101,23 @@ export function HomeScreen({
           className="primary-button start-button"
           type="button"
           onClick={onStart}
+          disabled={progressSummary.participatingCount === 0}
         >
           开始学习
         </button>
+        {progressSummary.participatingCount === 0 && (
+          <p className="all-filtered-message" role="status">
+            当前所有知识点均已过滤，可到“太简单了”管理中恢复。
+          </p>
+        )}
         <StorageNotice message={storageWarning} />
       </div>
+
+      <TooEasyManager
+        unitIds={tooEasyUnitIds}
+        onRestore={onRestoreTooEasy}
+        onRestoreAll={onRestoreAllTooEasy}
+      />
 
       <BackupPanel
         currentProgress={progress}

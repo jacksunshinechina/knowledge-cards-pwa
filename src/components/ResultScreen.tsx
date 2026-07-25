@@ -85,6 +85,10 @@ export function ResultScreen({
               </li>
             ))}
           </ul>
+        ) : statistics.actualAnswerCount === 0 ? (
+          <p className="perfect-score">
+            本轮知识点已过滤，没有需要统计的作答。
+          </p>
         ) : (
           <p className="perfect-score">全部答对，做得很好！</p>
         )}

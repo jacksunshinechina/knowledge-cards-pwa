@@ -5,6 +5,7 @@ import {
   createEmptyProgressDocument,
   getProgressSummary,
   recordStudyResult,
+  setKnowledgeUnitTooEasy,
 } from '../domain/progress'
 import { applyProgressImport } from './progressImport'
 import {
@@ -80,6 +81,24 @@ describe('安全覆盖学习进度', () => {
     expect(result.isImported).toBe(true)
     expect(result.progress).toBe(imported)
     expect(loadProgress(regions, { storage, now }).document).toEqual(imported)
+  })
+
+  it('导入成功后立即使用备份中的过滤状态', () => {
+    const current = createStudiedProgress('beijing')
+    const imported = setKnowledgeUnitTooEasy(
+      createStudiedProgress('sichuan'),
+      'sichuan:capital',
+      true,
+      now,
+    )
+    const result = applyProgressImport(
+      current,
+      imported,
+      true,
+      () => ({ isSaved: true, warning: null }),
+    )
+
+    expect(result.progress.tooEasyUnitIds).toEqual(['sichuan:capital'])
   })
 
   it('写入失败时保持当前状态并恢复原有存储数据', () => {

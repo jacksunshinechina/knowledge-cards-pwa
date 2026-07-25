@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import type { ProgressItem } from '../domain/progress'
 import type { QuizQuestion } from '../domain/quiz'
 import type { StudyQuestion } from '../domain/studyRound'
@@ -13,6 +14,7 @@ interface QuizScreenProps {
   readonly storageWarning: string | null
   readonly onSelectAnswer: (answer: string) => void
   readonly onNext: () => void
+  readonly onMarkTooEasy: () => void
 }
 
 function getOptionState(
@@ -44,11 +46,29 @@ export function QuizScreen({
   storageWarning,
   onSelectAnswer,
   onNext,
+  onMarkTooEasy,
 }: QuizScreenProps) {
+  const [isConfirmingTooEasy, setIsConfirmingTooEasy] = useState(false)
+  const cancelButtonRef = useRef<HTMLButtonElement>(null)
   const isAnswered = selectedAnswer !== null
   const isCorrect = selectedAnswer === question.correctAnswer
   const isLastQuestion = questionNumber === totalQuestions
   const feedbackId = `feedback-${questionNumber}`
+
+  useEffect(() => {
+    setIsConfirmingTooEasy(false)
+  }, [question.id])
+
+  useEffect(() => {
+    if (isConfirmingTooEasy) {
+      cancelButtonRef.current?.focus()
+    }
+  }, [isConfirmingTooEasy])
+
+  function confirmTooEasy() {
+    setIsConfirmingTooEasy(false)
+    onMarkTooEasy()
+  }
 
   return (
     <section className="quiz-screen" aria-labelledby="question-title">
@@ -100,7 +120,49 @@ export function QuizScreen({
             </button>
           ))}
         </div>
+
+        {!isAnswered && (
+          <button
+            className="too-easy-button"
+            type="button"
+            onClick={() => setIsConfirmingTooEasy(true)}
+          >
+            太简单了
+          </button>
+        )}
       </div>
+
+      {isConfirmingTooEasy && (
+        <div
+          className="too-easy-question-confirmation"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="too-easy-confirm-title"
+          aria-describedby="too-easy-confirm-description"
+        >
+          <h3 id="too-easy-confirm-title">跳过这个知识点？</h3>
+          <p id="too-easy-confirm-description">
+            确定将这个知识点标记为“太简单了”吗？以后学习和复习将跳过它，可在设置中恢复。
+          </p>
+          <div>
+            <button
+              ref={cancelButtonRef}
+              className="secondary-button"
+              type="button"
+              onClick={() => setIsConfirmingTooEasy(false)}
+            >
+              取消
+            </button>
+            <button
+              className="danger-button"
+              type="button"
+              onClick={confirmTooEasy}
+            >
+              确定跳过
+            </button>
+          </div>
+        </div>
+      )}
 
       {isAnswered && (
         <div className="feedback-panel">

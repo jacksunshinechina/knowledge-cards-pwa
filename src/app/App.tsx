@@ -12,14 +12,18 @@ import {
 } from '../domain/quiz'
 import { createKnowledgeUnits } from '../domain/knowledge'
 import {
+  getTooEasyUnitIds,
   getProgressSummary,
   recordStudyResult,
+  restoreAllTooEasyKnowledgeUnits,
+  setKnowledgeUnitTooEasy,
   type ProgressItem,
 } from '../domain/progress'
 import {
   appendRetryAtRoundEnd,
   createRetryQuestion,
   generatePrioritizedQuizRound,
+  removeFilteredUnitAndRefillRound,
   type RoundAnswer,
   type StudyQuestion,
 } from '../domain/studyRound'
@@ -53,6 +57,7 @@ export function App() {
   const [answers, setAnswers] = useState<readonly RoundAnswer[]>([])
   const [currentProgressItem, setCurrentProgressItem] =
     useState<ProgressItem | null>(null)
+  const [actionNotice, setActionNotice] = useState<string | null>(null)
   const answerLocked = useRef(false)
 
   useEffect(() => {
@@ -87,18 +92,45 @@ export function App() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!actionNotice) {
+      return
+    }
+
+    const timer = window.setTimeout(() => setActionNotice(null), 2_500)
+    return () => window.clearTimeout(timer)
+  }, [actionNotice])
+
+  function persistProgress(nextProgress: typeof progress) {
+    if (!storageCanSave) {
+      return
+    }
+
+    const saveResult = saveProgress(nextProgress)
+
+    if (!saveResult.isSaved) {
+      setStorageWarning(saveResult.warning)
+    }
+  }
+
   function startRound() {
     const now = new Date()
     answerLocked.current = false
     setSummaryNow(now)
-    setRound(
-      generatePrioritizedQuizRound(
-        regions,
-        progress,
-        now,
-        DEFAULT_ROUND_SIZE,
-      ),
+    const nextRound = generatePrioritizedQuizRound(
+      regions,
+      progress,
+      now,
+      DEFAULT_ROUND_SIZE,
     )
+
+    if (nextRound.length === 0) {
+      setScreen('home')
+      setActionNotice('当前所有知识点均已过滤，请先恢复知识点。')
+      return
+    }
+
+    setRound(nextRound)
     setQuestionIndex(0)
     setSelectedAnswer(null)
     setAnswers([])
@@ -138,17 +170,81 @@ export function App() {
     if (!isCorrect && question.kind === 'base') {
       const retry = createRetryQuestion(question, regions)
       setRound((currentRound) =>
-        appendRetryAtRoundEnd(currentRound, retry),
+        appendRetryAtRoundEnd(
+          currentRound,
+          retry,
+          getTooEasyUnitIds(studyResult.document),
+        ),
       )
     }
 
-    if (storageCanSave) {
-      const saveResult = saveProgress(studyResult.document)
+    persistProgress(studyResult.document)
+  }
 
-      if (!saveResult.isSaved) {
-        setStorageWarning(saveResult.warning)
-      }
+  function markCurrentQuestionTooEasy() {
+    const question = round[questionIndex]
+
+    if (
+      !question ||
+      answerLocked.current ||
+      selectedAnswer !== null
+    ) {
+      return
     }
+
+    answerLocked.current = true
+    const now = new Date()
+    const nextProgress = setKnowledgeUnitTooEasy(
+      progress,
+      question.knowledgeKey,
+      true,
+      now,
+    )
+    const nextRound = removeFilteredUnitAndRefillRound(
+      round,
+      questionIndex,
+      question.knowledgeKey,
+      regions,
+      nextProgress,
+      now,
+      DEFAULT_ROUND_SIZE,
+    )
+
+    setProgress(nextProgress)
+    persistProgress(nextProgress)
+    setRound(nextRound)
+    setSelectedAnswer(null)
+    setCurrentProgressItem(null)
+    answerLocked.current = false
+    setActionNotice('已过滤，可在设置中恢复')
+
+    if (questionIndex >= nextRound.length) {
+      setScreen('result')
+    }
+  }
+
+  function restoreTooEasy(unitId: string) {
+    const nextProgress = setKnowledgeUnitTooEasy(
+      progress,
+      unitId,
+      false,
+      new Date(),
+    )
+    setProgress(nextProgress)
+    persistProgress(nextProgress)
+    setSummaryNow(new Date())
+    setActionNotice('知识点已恢复')
+  }
+
+  function restoreAllTooEasy() {
+    const nextProgress = restoreAllTooEasyKnowledgeUnits(
+      progress,
+      new Date(),
+    )
+    setProgress(nextProgress)
+    persistProgress(nextProgress)
+    setSummaryNow(new Date())
+    setActionNotice('全部知识点已恢复')
   }
 
   function goToNextQuestion() {
@@ -213,6 +309,9 @@ export function App() {
           storageWarning={storageWarning}
           progress={progress}
           onConfirmImport={importProgress}
+          tooEasyUnitIds={getTooEasyUnitIds(progress)}
+          onRestoreTooEasy={restoreTooEasy}
+          onRestoreAllTooEasy={restoreAllTooEasy}
         />
       )}
       {screen === 'quiz' && currentQuestion && (
@@ -225,6 +324,7 @@ export function App() {
           storageWarning={storageWarning}
           onSelectAnswer={selectAnswer}
           onNext={goToNextQuestion}
+          onMarkTooEasy={markCurrentQuestionTooEasy}
         />
       )}
       {screen === 'result' && (
@@ -236,6 +336,11 @@ export function App() {
         />
       )}
       <div className="app-notice-stack">
+        {actionNotice && (
+          <p className="action-notice" role="status" aria-live="polite">
+            {actionNotice}
+          </p>
+        )}
         <NetworkStatusNotice />
         <PwaUpdatePrompt />
       </div>

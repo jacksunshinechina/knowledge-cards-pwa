@@ -62,9 +62,14 @@ npm run build
 - 首页安装说明和生产构建离线资源检查
 - GitHub Pages Actions 自动构建和 `dist` artifact 部署
 - 生产地址、隐私边界和 iPhone/iPad 真机验收说明
+- 按知识单元保存、统一调度过滤并可恢复的“太简单了”设置
 
 基础题可以改变 Leitner 等级；同轮重练只更新统计和最近学习时间，不得再次改变
 等级或到期日。所有存储访问必须继续集中在 `src/storage`。
+
+“太简单了”使用稳定知识单元 ID 保存于 `ProgressDocument.tooEasyUnitIds`。
+所有出题入口和错题重练必须复用领域层过滤规则；恢复时不得删除或重置已有
+`ProgressItem`。旧版进度和备份缺少该字段时必须继续按空集合兼容。
 
 导入只允许完整覆盖，不得自动合并。解析和校验必须复用
 `validateProgressDocument`，确认前不得写入进度。

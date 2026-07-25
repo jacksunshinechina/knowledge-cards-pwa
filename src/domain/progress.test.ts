@@ -6,8 +6,12 @@ import {
   createEmptyProgressDocument,
   daysUntilDue,
   getProgressSummary,
+  getTooEasyUnitIds,
   isDueOnLocalDate,
   recordStudyResult,
+  restoreAllTooEasyKnowledgeUnits,
+  setKnowledgeUnitTooEasy,
+  validateProgressDocument,
   type ProgressDocument,
   type ProgressItem,
 } from './progress'
@@ -244,11 +248,104 @@ describe('本地日期和长期摘要', () => {
     expect(units).toHaveLength(68)
     expect(summary).toEqual({
       totalCount: 68,
+      filteredCount: 0,
+      participatingCount: 68,
       dueCount: 1,
       unlearnedCount: 66,
       studiedCount: 2,
       masteredCount: 1,
       masteryPercent: 2,
     })
+  })
+
+  it('过滤知识点后按参与学习数量计算统计和掌握度', () => {
+    const units = createKnowledgeUnits(regions)
+    let document = answer(
+      createEmptyProgressDocument(localDate(2026, 1, 1)),
+      localDate(2026, 1, 1),
+      true,
+    ).document
+
+    document = setKnowledgeUnitTooEasy(
+      document,
+      'beijing:abbreviation',
+      true,
+      localDate(2026, 1, 2),
+    )
+    document = setKnowledgeUnitTooEasy(
+      document,
+      'tianjin:capital',
+      true,
+      localDate(2026, 1, 2),
+    )
+
+    expect(getProgressSummary(document, units, localDate(2026, 1, 2))).toEqual({
+      totalCount: 68,
+      filteredCount: 2,
+      participatingCount: 66,
+      dueCount: 0,
+      unlearnedCount: 66,
+      studiedCount: 0,
+      masteredCount: 0,
+      masteryPercent: 0,
+    })
+  })
+
+  it('单项和全部恢复都保留原有Leitner记录', () => {
+    const studied = answer(
+      createEmptyProgressDocument(localDate(2026, 2, 1)),
+      localDate(2026, 2, 1),
+      true,
+    ).document
+    const filtered = setKnowledgeUnitTooEasy(
+      studied,
+      'beijing:abbreviation',
+      true,
+      localDate(2026, 2, 2),
+    )
+    const restored = setKnowledgeUnitTooEasy(
+      filtered,
+      'beijing:abbreviation',
+      false,
+      localDate(2026, 2, 3),
+    )
+    const restoredAll = restoreAllTooEasyKnowledgeUnits(
+      filtered,
+      localDate(2026, 2, 3),
+    )
+
+    expect(getTooEasyUnitIds(restored)).toEqual([])
+    expect(getTooEasyUnitIds(restoredAll)).toEqual([])
+    expect(restored.items).toEqual(studied.items)
+    expect(restoredAll.items).toEqual(studied.items)
+  })
+
+  it('旧进度缺少过滤字段时兼容，无效知识单元ID被安全忽略', () => {
+    const oldDocument = {
+      schemaVersion: 1,
+      updatedAt: localDate(2026, 3, 1).toISOString(),
+      items: {},
+    }
+    const oldResult = validateProgressDocument(oldDocument, regions)
+    const invalidResult = validateProgressDocument(
+      {
+        ...oldDocument,
+        tooEasyUnitIds: [
+          'beijing:capital',
+          'missing:capital',
+          'beijing:capital',
+        ],
+      },
+      regions,
+    )
+
+    expect(oldResult.isValid).toBe(true)
+    expect(invalidResult.isValid).toBe(true)
+    if (oldResult.isValid && invalidResult.isValid) {
+      expect(oldResult.document.tooEasyUnitIds).toEqual([])
+      expect(invalidResult.document.tooEasyUnitIds).toEqual([
+        'beijing:capital',
+      ])
+    }
   })
 })

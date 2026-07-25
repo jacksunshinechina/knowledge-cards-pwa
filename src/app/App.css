@@ -99,6 +99,11 @@
   transform: translateY(1px);
 }
 
+.primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .start-button {
   width: 100%;
   font-size: 1.0625rem;
@@ -106,6 +111,14 @@
 
 .home-primary-action {
   width: 100%;
+}
+
+.all-filtered-message {
+  margin: 0.75rem 0 0;
+  color: var(--color-attention-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.6;
 }
 
 .progress-summary {
@@ -204,6 +217,118 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-large);
   background: var(--color-surface);
+}
+
+.too-easy-manager {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.too-easy-manager summary {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  color: var(--color-heading);
+  cursor: pointer;
+  list-style: none;
+}
+
+.too-easy-manager summary::-webkit-details-marker {
+  display: none;
+}
+
+.too-easy-manager summary .eyebrow {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.too-easy-manager summary > span:last-child {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.too-easy-manager[open] summary {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.too-easy-content {
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.too-easy-empty {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.too-easy-list {
+  max-height: 20rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.too-easy-list li {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.text-button {
+  min-width: 3.5rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.restore-all-button {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.too-easy-confirmation,
+.too-easy-question-confirmation {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-attention-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-attention-surface);
+}
+
+.too-easy-confirmation h3,
+.too-easy-question-confirmation h3 {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: 1.0625rem;
+}
+
+.too-easy-confirmation p,
+.too-easy-question-confirmation p {
+  margin: 0.625rem 0 0;
+  color: var(--color-attention-text);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.too-easy-confirmation > div,
+.too-easy-question-confirmation > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+  margin-top: 1rem;
 }
 
 .backup-heading {
@@ -537,6 +662,18 @@
   color: var(--color-correct-text);
 }
 
+.action-notice {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-correct-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-correct-surface);
+  box-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 18%);
+  color: var(--color-correct-text);
+  font-weight: 750;
+  pointer-events: auto;
+}
+
 .quiz-screen {
   padding-bottom: 1rem;
 }
@@ -640,6 +777,21 @@
 .answer-grid {
   display: grid;
   gap: 0.625rem;
+}
+
+.too-easy-button {
+  display: block;
+  min-height: 2.75rem;
+  margin: 0.75rem auto 0;
+  padding: 0.5rem 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+  cursor: pointer;
 }
 
 .answer-option {

@@ -3,6 +3,7 @@ import { regions } from '../data/regions'
 import {
   createEmptyProgressDocument,
   recordStudyResult,
+  setKnowledgeUnitTooEasy,
 } from './progress'
 import {
   BACKUP_APP_ID,
@@ -61,6 +62,58 @@ describe('进度备份生成', () => {
     expect(Object.keys(backup.progress.items)).toEqual([
       'sichuan:abbreviation',
     ])
+  })
+
+  it('新格式导出并导入太简单了过滤数据', () => {
+    const progress = setKnowledgeUnitTooEasy(
+      createStudiedProgress(),
+      'sichuan:abbreviation',
+      true,
+      now,
+    )
+    const text = serializeProgressBackup(
+      createProgressBackup(progress, regions, now),
+    )
+    const result = parseProgressBackup(text, regions)
+
+    expect(text).toContain('"tooEasyUnitIds"')
+    expect(result.isValid).toBe(true)
+    if (result.isValid) {
+      expect(result.backup.progress.tooEasyUnitIds).toEqual([
+        'sichuan:abbreviation',
+      ])
+    }
+  })
+
+  it('旧备份缺少过滤字段时仍可导入为空集合', () => {
+    const text = mutateBackup((backup) => {
+      const progress = backup.progress as Record<string, unknown>
+      delete progress.tooEasyUnitIds
+    })
+    const result = parseProgressBackup(text, regions)
+
+    expect(result.isValid).toBe(true)
+    if (result.isValid) {
+      expect(result.backup.progress.tooEasyUnitIds).toEqual([])
+    }
+  })
+
+  it('备份中的无效知识单元ID被忽略且不会崩溃', () => {
+    const text = mutateBackup((backup) => {
+      const progress = backup.progress as Record<string, unknown>
+      progress.tooEasyUnitIds = [
+        'sichuan:abbreviation',
+        'unknown:capital',
+      ]
+    })
+    const result = parseProgressBackup(text, regions)
+
+    expect(result.isValid).toBe(true)
+    if (result.isValid) {
+      expect(result.backup.progress.tooEasyUnitIds).toEqual([
+        'sichuan:abbreviation',
+      ])
+    }
   })
 
   it('包含正确appId、双层schemaVersion和固定导出时间', () => {
@@ -277,6 +330,25 @@ describe('进度备份解析与校验', () => {
     expect(preview.exportedAt).toBe(now.toISOString())
     expect(preview.importedSummary.studiedCount).toBe(1)
     expect(preview.importedSummary.unlearnedCount).toBe(67)
+    expect(preview.importedSummary.filteredCount).toBe(0)
     expect(preview.currentStudiedCount).toBe(0)
+  })
+
+  it('导入预览包含太简单了数量', () => {
+    const filtered = setKnowledgeUnitTooEasy(
+      createStudiedProgress(),
+      'sichuan:abbreviation',
+      true,
+      now,
+    )
+    const preview = createBackupPreview(
+      createProgressBackup(filtered, regions, now),
+      createEmptyProgressDocument(now),
+      regions,
+      now,
+    )
+
+    expect(preview.importedSummary.filteredCount).toBe(1)
+    expect(preview.importedSummary.participatingCount).toBe(67)
   })
 })
