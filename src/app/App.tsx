@@ -1,17 +1,102 @@
+import { useRef, useState } from 'react'
+import { HomeScreen } from '../components/HomeScreen'
+import {
+  ResultScreen,
+  type RoundAnswer,
+} from '../components/ResultScreen'
+import { QuizScreen } from '../components/QuizScreen'
 import { regions } from '../data/regions'
+import {
+  DEFAULT_ROUND_SIZE,
+  generateQuizRound,
+  type QuizQuestion,
+} from '../domain/quiz'
 import './App.css'
 
+type AppScreen = 'home' | 'quiz' | 'result'
+
 export function App() {
+  const [screen, setScreen] = useState<AppScreen>('home')
+  const [round, setRound] = useState<readonly QuizQuestion[]>([])
+  const [questionIndex, setQuestionIndex] = useState(0)
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null)
+  const [answers, setAnswers] = useState<readonly RoundAnswer[]>([])
+  const answerLocked = useRef(false)
+
+  function startRound() {
+    answerLocked.current = false
+    setRound(generateQuizRound(regions, DEFAULT_ROUND_SIZE))
+    setQuestionIndex(0)
+    setSelectedAnswer(null)
+    setAnswers([])
+    setScreen('quiz')
+  }
+
+  function selectAnswer(answer: string) {
+    const question = round[questionIndex]
+
+    if (answerLocked.current || selectedAnswer !== null || !question) {
+      return
+    }
+
+    answerLocked.current = true
+    setSelectedAnswer(answer)
+    setAnswers((currentAnswers) => [
+      ...currentAnswers,
+      {
+        question,
+        selectedAnswer: answer,
+        isCorrect: answer === question.correctAnswer,
+      },
+    ])
+  }
+
+  function goToNextQuestion() {
+    if (selectedAnswer === null) {
+      return
+    }
+
+    if (questionIndex === round.length - 1) {
+      setScreen('result')
+      return
+    }
+
+    answerLocked.current = false
+    setQuestionIndex((currentIndex) => currentIndex + 1)
+    setSelectedAnswer(null)
+  }
+
+  function returnHome() {
+    answerLocked.current = false
+    setScreen('home')
+    setRound([])
+    setQuestionIndex(0)
+    setSelectedAnswer(null)
+    setAnswers([])
+  }
+
+  const currentQuestion = round[questionIndex]
+
   return (
     <main className="app-shell">
-      <section className="status-card" aria-labelledby="app-title">
-        <p className="eyebrow">阶段一 · 数据基线</p>
-        <h1 id="app-title">知识卡</h1>
-        <p className="summary">
-          已载入 <strong>{regions.length}</strong> 个省级行政区。
-        </p>
-        <p className="note">学习功能将在下一阶段实现。</p>
-      </section>
+      {screen === 'home' && <HomeScreen onStart={startRound} />}
+      {screen === 'quiz' && currentQuestion && (
+        <QuizScreen
+          question={currentQuestion}
+          questionNumber={questionIndex + 1}
+          totalQuestions={round.length}
+          selectedAnswer={selectedAnswer}
+          onSelectAnswer={selectAnswer}
+          onNext={goToNextQuestion}
+        />
+      )}
+      {screen === 'result' && (
+        <ResultScreen
+          answers={answers}
+          onRestart={startRound}
+          onHome={returnHome}
+        />
+      )}
     </main>
   )
 }

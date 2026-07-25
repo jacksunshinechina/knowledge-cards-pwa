@@ -2,23 +2,59 @@
   color-scheme: light dark;
   --color-background: #f5fbfa;
   --color-surface: #ffffff;
+  --color-surface-soft: #f1f8f7;
+  --color-surface-highlight: rgb(45 212 191 / 12%);
   --color-heading: #12302e;
   --color-text: #284846;
-  --color-muted: #607876;
+  --color-muted: #5a716f;
   --color-primary: #0f766e;
+  --color-primary-button: #0f766e;
+  --color-primary-button-hover: #0b615b;
+  --color-on-primary: #ffffff;
+  --color-primary-shadow: rgb(15 118 110 / 20%);
   --color-border: #cce4e1;
+  --color-border-strong: #9fc6c1;
+  --color-progress-track: #d8ece9;
+  --color-option-marker: #e1efed;
+  --color-correct-surface: #d8f8e8;
+  --color-correct-border: #087b55;
+  --color-correct-text: #07513b;
+  --color-incorrect-surface: #fee2e2;
+  --color-incorrect-border: #b4232d;
+  --color-incorrect-text: #7a1720;
+  --color-on-status: #ffffff;
+  --radius-medium: 1rem;
+  --radius-large: 1.5rem;
   --shadow-card: 0 1rem 3rem rgb(15 118 110 / 10%);
+  --shadow-soft: 0 0.5rem 1.5rem rgb(15 118 110 / 7%);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --color-background: #0d1d1c;
     --color-surface: #142826;
+    --color-surface-soft: #192f2d;
+    --color-surface-highlight: rgb(45 212 191 / 8%);
     --color-heading: #eefcf9;
     --color-text: #d4e9e6;
-    --color-muted: #9bb9b5;
+    --color-muted: #a8c3bf;
     --color-primary: #5eead4;
-    --color-border: #2c4946;
+    --color-primary-button: #2dd4bf;
+    --color-primary-button-hover: #5eead4;
+    --color-on-primary: #062e2b;
+    --color-primary-shadow: rgb(45 212 191 / 16%);
+    --color-border: #31514d;
+    --color-border-strong: #54736f;
+    --color-progress-track: #284642;
+    --color-option-marker: #28433f;
+    --color-correct-surface: #0b4937;
+    --color-correct-border: #47d7a1;
+    --color-correct-text: #e5fff4;
+    --color-incorrect-surface: #501827;
+    --color-incorrect-border: #fb7185;
+    --color-incorrect-text: #fff0f3;
+    --color-on-status: #071d1b;
     --shadow-card: 0 1rem 3rem rgb(0 0 0 / 20%);
+    --shadow-soft: 0 0.5rem 1.5rem rgb(0 0 0 / 14%);
   }
 }
